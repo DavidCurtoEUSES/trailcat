@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TrailCat</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500&display=swap">
+<style>
+:root{--bg:#f3f1ea;--card:#fff;--ink:#1d2a22;--mut:#667068;--line:#dcd9cd;--acc:#2f6b3f;--accb:#e3efe5;--warn:#b4531f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141b16;--card:#1d2720;--ink:#ecefe8;--mut:#9aa89d;--line:#2c3a30;--acc:#7cc48e;--accb:#223a29;--warn:#e89562}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif;font-size:16px}
+#app{max-width:480px;margin:0 auto;padding:16px 16px 84px}
+h1,h2,h3{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:600;margin:0}
+h1{font-size:32px;letter-spacing:.2px}h2{font-size:22px;margin:22px 0 10px}h3{font-size:19px}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tag{display:inline-block;font-size:13px;padding:3px 9px;border-radius:99px;background:var(--accb);color:var(--acc);margin:6px 6px 0 0}
+.tag.w{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--acc);color:var(--bg);border:0;border-radius:10px;padding:12px 16px;width:100%;font-weight:500;margin-top:10px}
+.btn.o{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 13px;font-size:14px;margin:0 6px 6px 0}
+.chip.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+input[type=search]{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin:12px 0 10px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;width:100%;max-width:480px}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:13px 4px;font-size:14px}
+nav button.on{color:var(--acc);font-weight:500;box-shadow:inset 0 3px 0 var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stats b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;font-weight:600}
+.back{background:none;border:0;color:var(--acc);padding:4px 0;margin-bottom:8px;font-size:15px}
+.note{font-size:13px;background:var(--accb);color:var(--acc);border-radius:10px;padding:8px 12px;margin:10px 0}
+.av{width:34px;height:34px;border-radius:50%;background:var(--accb);color:var(--acc);display:inline-flex;align-items:center;justify-content:center;font-weight:500;font-size:14px;flex:none}
+.ph{height:90px;border:1px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;margin:10px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav><div>
+<button data-t="home">Inici</button><button data-t="search">Cercador</button><button data-t="me">Perfil</button>
+</div></nav>
+<script>
+var TODAY=new Date("2026-03-01");
+var RACES=[
+{id:1,n:"Trail Cap de Creus",l:"Cadaqués",c:"Catalunya",d:"2026-03-14",k:[42,21,12]},
+{id:2,n:"Gran Trail Peñarroya",l:"Peñarroya de Tastavins",c:"Aragó",d:"2026-04-25",k:[60,35,20]},
+{id:3,n:"Tenerife Bluetrail",l:"Tenerife",c:"Canàries",d:"2026-06-06",k:[100,65,40,20]},
+{id:4,n:"Ultra Pirineu",l:"Bagà",c:"Catalunya",d:"2026-09-26",k:[100,68,42]},
+{id:5,n:"Marató de Montserrat",l:"Montserrat",c:"Catalunya",d:"2026-11-14",k:[42,21]}
+];
+var FRIENDS=[
+{n:"Marc B.",r:"Marató de Montserrat (edició 2025)",t:"4h 12min",p:"87è"},
+{n:"Laia S.",r:"Ultra Pirineu (edició 2025)",t:"9h 40min",p:"212è"}
+];
+var HIST=[
+{r:"Gran Trail Peñarroya (edició 2025)",k:35,t:"4h 55min",p:"64è",cat:"12è sènior"},
+{r:"Trail Cap de Creus (edició 2025)",k:21,t:"2h 31min",p:"110è",cat:"25è sènior"}
+];
+var S={tab:"home",race:null,reg:{},dist:0,com:"",q:""};
+try{var sv=localStorage.getItem("tc_reg");if(sv)S.reg=JSON.parse(sv)}catch(e){}
+function save(){try{localStorage.setItem("tc_reg",JSON.stringify(S.reg))}catch(e){}}
+function fd(s){return new Date(s).toLocaleDateString("ca-ES",{day:"numeric",month:"short",year:"numeric"})}
+function days(s){return Math.ceil((new Date(s)-TODAY)/864e5)}
+function ks(r){return r.k.map(function(x){return x+"K"}).join(" · ")}
+function card(r){return '<button class="card" data-r="'+r.id+'"><div class="row"><h3>'+r.n+'</h3>'+(S.reg[r.id]?'<span class="tag">Inscrit</span>':'')+'</div><div class="mut">'+r.l+', '+r.c+'</div><div class="mut">'+fd(r.d)+' · '+ks(r)+'</div></button>'}
+function home(){
+var up=RACES.filter(function(r){return days(r.d)>=0}).slice(0,3);
+var h='<h1>TrailCat</h1><div class="mut">Les curses de trail d’Espanya, en un sol lloc</div><div class="note">Dades de demostració. Avui, per a la simulació: 1 de març de 2026.</div><h2>Properes curses</h2>'+up.map(card).join("")+'<h2>Activitat dels amics</h2>';
+FRIENDS.forEach(function(f){h+='<div class="card"><div class="row" style="justify-content:flex-start"><span class="av">'+f.n[0]+'</span><div><div><b>'+f.n+'</b> ha acabat '+f.r+'</div><div class="mut">'+f.t+' · posició '+f.p+'</div></div></div></div>'});
+return h}
+function search(){
+var ds=[0,12,21,42,60];
+var list=RACES.filter(function(r){
+return (!S.dist||r.k.some(function(x){return x>=S.dist}))&&(!S.com||r.c===S.com)&&(!S.q||(r.n+r.l).toLowerCase().indexOf(S.q.toLowerCase())>-1)});
+var coms=["Catalunya","Aragó","Canàries"];
+var h='<h1>Cercador</h1><input type="search" id="q" placeholder="Nom de la cursa o lloc" value="'+S.q+'"><div class="mut">Distància mínima</div><div style="margin-top:6px">';
+ds.forEach(function(x){h+='<button class="chip'+(S.dist===x?' on':'')+'" data-d="'+x+'">'+(x?x+'K o més':'Totes')+'</button>'});
+h+='</div><div class="mut">Comunitat autònoma</div><div style="margin-top:6px"><button class="chip'+(!S.com?' on':'')+'" data-c="">Totes</button>';
+coms.forEach(function(c){h+='<button class="chip'+(S.com===c?' on':'')+'" data-c="'+c+'">'+c+'</button>'});
+h+='</div><h2>'+list.length+' curses</h2>'+(list.length?list.map(card).join(""):'<div class="mut">Cap cursa amb estos filtres. Prova de treure’n algun.</div>');
+return h}
+function detail(){
+var r=RACES.filter(function(x){return x.id===S.race})[0],sel=S.reg[r.id],dd=days(r.d);
+var h='<button class="back" data-back="1">‹ Tornar</button><h1>'+r.n+'</h1><div class="mut">'+r.l+', '+r.c+'</div><div style="margin:8px 0">'+r.k.map(function(x){return '<span class="tag">'+x+'K</span>'}).join("")+'</div>';
+h+='<div class="card"><div class="row"><span class="mut">Data</span><b>'+fd(r.d)+'</b></div><div class="row" style="margin-top:6px"><span class="mut">Falten</span><b>'+(dd>=0?dd+' dies':'Cursa ja celebrada')+'</b></div></div>';
+h+='<div class="ph">Perfil d’altimetria i recorregut GPX: pendents de connectar</div>';
+if(dd>=0){h+=sel?'<div class="card"><b>Estàs inscrit a la modalitat de '+sel+'K</b></div><button class="btn o" data-un="'+r.id+'">Cancel·la la inscripció</button>':'<div class="mut" style="margin-top:12px">Tria una modalitat</div><div style="margin-top:6px">'+r.k.map(function(x){return '<button class="chip" data-in="'+r.id+'|'+x+'">'+x+'K</button>'}).join("")+'</div>'}
+return h}
+function me(){
+var ins=RACES.filter(function(r){return S.reg[r.id]});
+var km=HIST.reduce(function(a,x){return a+x.k},0);
+var h='<h1>El teu perfil</h1><h2>Resum</h2><div class="stats"><div><b>'+HIST.length+'</b><span class="mut">curses</span></div><div><b>'+km+'</b><span class="mut">km</span></div><div><b>'+ins.length+'</b><span class="mut">inscrites</span></div></div><h2>Curses on estàs inscrit</h2>';
+h+=ins.length?ins.map(function(r){return '<button class="card" data-r="'+r.id+'"><h3>'+r.n+'</h3><div class="mut">'+S.reg[r.id]+'K · '+fd(r.d)+'</div><span class="tag w">'+Math.max(days(r.d),0)+' dies</span></button>'}).join(""):'<div class="mut">Encara no t’has inscrit a cap cursa. Busca-la al cercador.</div>';
+h+='<h2>Historial</h2>';
+HIST.forEach(function(x){h+='<div class="card"><h3>'+x.r+'</h3><div class="mut">'+x.k+'K · '+x.t+'</div><div class="mut">General: '+x.p+' · Categoria: '+x.cat+'</div></div>'});
+return h}
+function render(){
+var el=document.getElementById("app");
+el.innerHTML=S.race?detail():(S.tab==="home"?home():S.tab==="search"?search():me());
+document.querySelectorAll("nav button").forEach(function(b){b.className=(b.dataset.t===S.tab&&!S.race)?"on":""});
+window.scrollTo(0,0)}
+document.addEventListener("click",function(e){
+var t=e.target.closest("button");if(!t)return;var d=t.dataset;
+if(d.t){S.tab=d.t;S.race=null}
+else if(d.r){S.race=+d.r}
+else if(d.back){S.race=null}
+else if(d.d!==undefined){S.dist=+d.d}
+else if(d.c!==undefined){S.com=d.c}
+else if(d.in){var p=d.in.split("|");S.reg[p[0]]=p[1];save()}
+else if(d.un){delete S.reg[d.un];save()}
+else return;
+render()});
+document.addEventListener("input",function(e){if(e.target.id==="q"){S.q=e.target.value;var p=e.target.selectionStart;render();var q=document.getElementById("q");q.focus();q.setSelectionRange(p,p)}});
+render();
+</script>
+</body>
+</html>
